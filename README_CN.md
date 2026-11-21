@@ -19,11 +19,11 @@
 </p>
 
 <p align="center">
-  <a href="https://docs.powerbimip.com"><img src="https://img.shields.io/badge/Docs-docs.powerbimip.com-09645d" alt="Docs: docs.powerbimip.com"></a>
-  <a href="matlab/VERSION"><img src="https://img.shields.io/badge/Version-v0.1.5-4e5a54" alt="Version: v0.1.5"></a>
-  <a href="#安装"><img src="https://img.shields.io/badge/MATLAB-R2019b%2B-09645d" alt="MATLAB: R2019b+"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Academic%20%26%20Non--Commercial-4e5a54" alt="License: Academic &amp; Non-Commercial"></a>
-  <a href="https://doi.org/10.13334/j.0258-8013.pcsee.261230"><img src="https://img.shields.io/badge/DOI-10.13334%2Fj.0258--8013.pcsee.261230-09645d" alt="DOI: 10.13334/j.0258-8013.pcsee.261230"></a>
+  <a href="https://docs.powerbimip.com"><img src="https://img.shields.io/badge/Docs-docs.powerbimip.com-18181b" alt="Docs: docs.powerbimip.com"></a>
+  <a href="matlab/VERSION"><img src="https://img.shields.io/badge/Version-v0.1.5-525866" alt="Version: v0.1.5"></a>
+  <a href="#安装"><img src="https://img.shields.io/badge/MATLAB-R2019b%2B-18181b" alt="MATLAB: R2019b+"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Academic%20%26%20Non--Commercial-525866" alt="License: Academic &amp; Non-Commercial"></a>
+  <a href="https://doi.org/10.13334/j.0258-8013.pcsee.261230"><img src="https://img.shields.io/badge/DOI-10.13334%2Fj.0258--8013.pcsee.261230-2563eb" alt="DOI: 10.13334/j.0258-8013.pcsee.261230"></a>
 </p>
 
 **PowerBiMIP** 是专用于求解线性双层混合整数规划（BiMIP）与两阶段线性补偿鲁棒优化（TRO-LP）的 MATLAB 求解器（基于 YALMIP 构建），特别面向电力与能源系统优化场景定制打造。其双层求解器支持在上下层同时引入连续、二元与整数决策变量，涵盖乐观与悲观两类双层建模视角。

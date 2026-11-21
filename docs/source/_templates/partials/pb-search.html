@@ -1,0 +1,46 @@
+{% macro search_form(input_id, action, modal=false) -%}
+<form class="pb-search-form" action="{{ action }}" method="get" role="search">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.75" cy="10.75" r="6.25"/><path d="m16 16 4 4"/></svg>
+  <label class="pb-visually-hidden" for="{{ input_id }}">Search documentation</label>
+  <input id="{{ input_id }}" {% if modal %}type="text" role="searchbox" enterkeyhint="search"{% else %}type="search"{% endif %} name="q" placeholder="Search functions, options, solvers, or cases…" autocomplete="off" autofocus>
+  <button class="pb-search-clear" type="button" aria-label="Clear search" hidden><span aria-hidden="true">×</span></button>
+</form>
+{%- endmacro %}
+
+{% macro search_topics(heading_id, level) -%}
+{% set groups = [
+  ('Interfaces & options', [
+    ('solve_BiMIP', 'getting_started', 'example-1-bilevel-mixed-integer-program'),
+    ('solve_TRO', 'getting_started', 'example-2-two-stage-robust-optimization'),
+    ('BiMIPsettings', 'getting_started', 'bimipsettings'),
+    ('TROsettings', 'getting_started', 'trosettings'),
+  ]),
+  ('Setup & solvers', [
+    ('Requirements (MATLAB R2019b+)', 'installation', 'requirements'),
+    ('YALMIP + COPT setup warning', 'installation', 'solver-choice-for-academic-users-in-china'),
+    ('Verify installation', 'installation', 'verify-the-installation'),
+  ]),
+  ('Cases & citation', [
+    ('RTS-96 grid vulnerability', 'case_library', 'transmission-grid-vulnerability-analysis'),
+    ('IEEE 118-bus SPO', 'case_library', 'decision-focused-forecasting-and-unit-commitment'),
+    ('33-bus IES robust dispatch', 'case_library', 'adaptive-robust-dispatch-of-integrated-energy-systems'),
+    ('Citing PowerBiMIP & BibTeX', 'citation', 'citing-powerbimip'),
+  ]),
+] %}
+<section class="pb-search-topics" aria-labelledby="{{ heading_id }}">
+  <h{{ level }} id="{{ heading_id }}">Common topics</h{{ level }}>
+  <div class="pb-search-topic-grid">
+    {% for group, links in groups %}
+    <div>
+      <h{{ level + 1 }}>{{ group|e }}</h{{ level + 1 }}>
+      <ul>
+        {% for title, doc, anchor in links %}
+        {% set path = pathto(doc) %}
+        <li><a href="{{ '' if path == '#' else path }}#{{ anchor }}" data-search-doc="{{ doc }}">{{ title|e }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{%- endmacro %}

@@ -19,11 +19,11 @@
 </p>
 
 <p align="center">
-  <a href="https://docs.powerbimip.com"><img src="https://img.shields.io/badge/Docs-docs.powerbimip.com-09645d" alt="Docs: docs.powerbimip.com"></a>
-  <a href="matlab/VERSION"><img src="https://img.shields.io/badge/Version-v0.1.5-4e5a54" alt="Version: v0.1.5"></a>
-  <a href="#installation"><img src="https://img.shields.io/badge/MATLAB-R2019b%2B-09645d" alt="MATLAB: R2019b+"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Academic%20%26%20Non--Commercial-4e5a54" alt="License: Academic &amp; Non-Commercial"></a>
-  <a href="https://doi.org/10.13334/j.0258-8013.pcsee.261230"><img src="https://img.shields.io/badge/DOI-10.13334%2Fj.0258--8013.pcsee.261230-09645d" alt="DOI: 10.13334/j.0258-8013.pcsee.261230"></a>
+  <a href="https://docs.powerbimip.com"><img src="https://img.shields.io/badge/Docs-docs.powerbimip.com-18181b" alt="Docs: docs.powerbimip.com"></a>
+  <a href="matlab/VERSION"><img src="https://img.shields.io/badge/Version-v0.1.5-525866" alt="Version: v0.1.5"></a>
+  <a href="#installation"><img src="https://img.shields.io/badge/MATLAB-R2019b%2B-18181b" alt="MATLAB: R2019b+"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Academic%20%26%20Non--Commercial-525866" alt="License: Academic &amp; Non-Commercial"></a>
+  <a href="https://doi.org/10.13334/j.0258-8013.pcsee.261230"><img src="https://img.shields.io/badge/DOI-10.13334%2Fj.0258--8013.pcsee.261230-2563eb" alt="DOI: 10.13334/j.0258-8013.pcsee.261230"></a>
 </p>
 
 **PowerBiMIP** is a dedicated MATLAB solver (built on YALMIP) for linear bilevel mixed-integer programming (BiMIP) and two-stage robust optimization with linear programming recourse (TRO-LP), tailored specifically to power and energy systems. Its bilevel solver handles continuous, binary, and integer variables at both levels under optimistic and pessimistic formulations.

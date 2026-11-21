@@ -1,0 +1,30 @@
+{% extends "page.html" %}
+{% from "partials/pb-search.html" import search_form, search_topics with context %}
+
+{% block htmltitle %}<title>Search documentation - {{ docstitle }}</title>{% endblock %}
+
+{% block site_meta %}
+{{ super() }}
+<meta name="robots" content="noindex">
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script src="{{ pathto('_static/language_data.js', 1) }}"></script>
+<script>window.Search ||= { _index: null, setIndex(index) { this._index = index; } };</script>
+<script src="{{ pathto('searchindex.js', 1) }}"></script>
+{% endblock %}
+
+{% block content %}
+<div class="pb-search-page">
+  <h1>Search documentation</h1>
+  {{ search_form('pb-search-page-input', '') }}
+  <p class="pb-search-status" id="pb-search-status" role="status" aria-live="polite"></p>
+  <div class="pb-search-results" id="pb-search-live-results" hidden></div>
+  <div id="search-results">
+    <noscript><p>Use the topic links below to browse the documentation.</p></noscript>
+    <p data-search-unavailable hidden>Search data is unavailable. Use the topic links below to browse.</p>
+  </div>
+  {{ search_topics('pb-page-topics', 2) }}
+</div>
+{% endblock %}

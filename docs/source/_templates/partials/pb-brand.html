@@ -1,6 +1,10 @@
-{% macro wordmark(image_class="") -%}
+{% macro wordmark(image_class="", on_dark=false) -%}
+{% if not on_dark %}
 <picture class="pb-brand-picture">
   <source media="(prefers-color-scheme: dark)" srcset="{{ pathto('_static/PowerBiMIP_logo-dark.svg', 1) }}">
-  <img{% if image_class %} class="{{ image_class }}"{% endif %} src="{{ pathto('_static/PowerBiMIP_logo.svg', 1) }}" alt="PowerBiMIP" width="2085" height="351">
+{% endif %}
+  <img{% if image_class %} class="{{ image_class }}"{% endif %} src="{{ pathto('_static/PowerBiMIP_logo-dark.svg' if on_dark else '_static/PowerBiMIP_logo.svg', 1) }}" alt="PowerBiMIP" width="2085" height="351">
+{% if not on_dark %}
 </picture>
+{% endif %}
 {%- endmacro %}

@@ -1,5 +1,6 @@
 {% extends "!page.html" %}
 {% from "partials/pb-brand.html" import wordmark with context %}
+{% from "partials/pb-search.html" import search_form, search_topics with context %}
 
 {% block extrahead %}
 {{ super() }}
@@ -7,31 +8,37 @@
 {% endblock %}
 
 {% block body %}
-{% if pagename == master_doc %}
+{% if pagename == master_doc or pagename == 'search' %}
 <a class="skip-to-content pb-home-skip" href="#furo-main-content">Skip to content</a>
-<header class="pb-home-page">
+<header class="pb-site-header{% if pagename == master_doc %} pb-home-page{% endif %}">
   <div class="pb-navbar">
     <label class="nav-overlay-icon pb-navbar-menu" for="__navigation">
       <svg aria-hidden="true"><use href="#svg-menu"></use></svg>
     </label>
-    <a class="pb-navbar-brand" href="{{ pathto(master_doc) }}" aria-label="PowerBiMIP home" aria-current="page">
+    <a class="pb-navbar-brand" href="{{ pathto(master_doc) }}" aria-label="PowerBiMIP home"{% if pagename == master_doc %} aria-current="page"{% endif %}>
       {{ wordmark() }}
     </a>
     <nav class="pb-navbar-links" aria-label="Primary">
       <a href="{{ pathto('installation') }}">Installation</a>
       <a href="{{ pathto('getting_started') }}">Getting started</a>
       <a href="{{ pathto('case_library') }}">Case library</a>
-      <a href="{{ pathto('citation') }}">Citation &amp; license</a>
+      <a href="{{ pathto('citation') }}">Citation</a>
     </nav>
     <div class="pb-navbar-tools">
-      <a class="pb-navbar-search" href="{{ pathto('search') }}">Search</a>
-      <a class="pb-navbar-repository" href="https://github.com/GreatTM/PowerBiMIP">GitHub</a>
+      <a class="pb-navbar-search" href="{{ pathto('search') }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.75" cy="10.75" r="6.25"/><path d="m16 16 4 4"/></svg>
+        <span class="pb-navbar-search-label">Search</span> <kbd>Ctrl K</kbd>
+      </a>
       <button class="theme-toggle" type="button" aria-label="Toggle Light / Dark / Auto color theme">
         <svg aria-hidden="true" class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
         <svg aria-hidden="true" class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
         <svg aria-hidden="true" class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
         <svg aria-hidden="true" class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
       </button>
+      <a class="pb-navbar-repository" href="https://github.com/GreatTM/PowerBiMIP">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.48-2.7-.94-2.7-.94-.37-.93-.89-1.18-.89-1.18-.73-.5.06-.49.06-.49.8.06 1.22.82 1.22.82.71 1.22 1.87.87 2.32.66.07-.51.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.67 7.67 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.66 3.95.29.25.55.73.55 1.48v2.2c0 .21.14.46.55.38A8 8 0 0 0 8 0Z"/></svg>
+        GitHub
+      </a>
     </div>
   </div>
 </header>
@@ -39,4 +46,36 @@
 <div class="pb-reading-progress" aria-hidden="true"></div>
 {% endif %}
 {{ super() }}
+<dialog class="pb-search-dialog" id="pb-search-dialog" closedby="any" aria-labelledby="pb-search-dialog-title">
+  <div class="pb-search-dialog-head">
+    <h2 id="pb-search-dialog-title">Search documentation</h2>
+    <button class="pb-search-close" type="button" command="close" commandfor="pb-search-dialog">Esc<span class="pb-visually-hidden"> to close search</span></button>
+  </div>
+  {{ search_form('pb-search-dialog-input', pathto('search'), modal=true) }}
+  <div class="pb-search-scroll">
+    <p class="pb-search-status" role="status" aria-live="polite"></p>
+    <div class="pb-search-results" hidden></div>
+    {{ search_topics('pb-dialog-topics', 3) }}
+  </div>
+  <p class="pb-search-hint">↑↓ to navigate · Enter to open · Esc to close</p>
+</dialog>
+{% endblock %}
+
+{% block footer %}
+{% if pagename == master_doc or pagename == 'search' %}
+<div class="pb-home-footer">
+  <div class="pb-home-wrap">
+    <p>© 2026 Yemin Wu · School of Electrical Engineering, Southeast University</p>
+    <nav aria-label="Footer">
+      <a href="{{ pathto('installation') }}">Installation</a>
+      <a href="{{ pathto('getting_started') }}">Getting started</a>
+      <a href="{{ pathto('case_library') }}">Case library</a>
+      <a href="{{ pathto('citation') }}">Citation</a>
+      <a href="https://github.com/GreatTM/PowerBiMIP">GitHub</a>
+    </nav>
+  </div>
+</div>
+{% else %}
+{{ super() }}
+{% endif %}
 {% endblock %}
