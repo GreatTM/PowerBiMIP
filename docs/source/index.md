@@ -5,21 +5,28 @@ myst:
     description: PowerBiMIP is a dedicated MATLAB solver built on YALMIP for linear bilevel mixed-integer programming (BiMIP) and two-stage robust optimization (TRO-LP) in power and energy systems.
 ---
 
-(powerbimip)=
-(bilevel-mixed-integer-programming-for-power-and-energy-systems)=
-(a-dedicated-bilevel-mip-solver-for-power-and-energy-systems)=
-# A dedicated bilevel MIP solver for power and energy systems
+```{title} A dedicated bilevel MIP solver for power and energy systems
+```
 
-<div class="pb-hero" aria-hidden="true">
-  <canvas class="pb-hero-canvas"></canvas>
-</div>
-<div class="pb-hero-copy">
-  <p class="pb-hero-lede">Formulate and solve linear bilevel mixed-integer programs and two-stage robust optimization models in MATLAB &amp; YALMIP, with continuous and integer decisions at both levels.</p>
-  <div class="pb-actions">
-    <a class="pb-button pb-button-primary" href="installation.html">Install PowerBiMIP</a>
-    <a class="pb-button pb-hero-secondary" href="getting_started.html">Getting started</a>
+<section class="pb-hero" aria-labelledby="a-dedicated-bilevel-mip-solver-for-power-and-energy-systems">
+  <span id="powerbimip"></span>
+  <span id="bilevel-mixed-integer-programming-for-power-and-energy-systems"></span>
+  <canvas class="pb-hero-canvas" aria-hidden="true"></canvas>
+  <div class="pb-hero-copy">
+    <h1 id="a-dedicated-bilevel-mip-solver-for-power-and-energy-systems">A dedicated bilevel MIP solver <span class="pb-hero-accent">for power and energy systems</span></h1>
+    <p class="pb-hero-lede">Formulate and solve linear bilevel mixed-integer programs and two-stage robust optimization models in MATLAB &amp; YALMIP, with continuous and integer decisions at both levels.</p>
+    <div class="pb-actions">
+      <a class="pb-button pb-button-primary" href="installation.html">Install PowerBiMIP</a>
+      <a class="pb-button pb-hero-secondary" href="getting_started.html">Getting started</a>
+    </div>
   </div>
-</div>
+  <button class="pb-hero-motion-toggle" type="button" aria-label="Pause background animation" aria-pressed="false" title="Pause background animation" hidden>
+    <svg viewBox="0 0 14 14" fill="currentColor" aria-hidden="true" focusable="false">
+      <path class="pb-motion-pause" d="M3 2h2.5v10H3zm5.5 0H11v10H8.5z"/>
+      <path class="pb-motion-play" d="M4 1.7 12 7 4 12.3z"/>
+    </svg>
+  </button>
+</section>
 
 <div class="pb-home-wrap pb-workbench-wrap">
   <section class="pb-workbench" id="formulate-and-solve-in-yalmip-syntax" aria-label="Solver workbench">

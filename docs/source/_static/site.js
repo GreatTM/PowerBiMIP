@@ -335,177 +335,169 @@ function enhanceHero(canvas) {
   if (!context) return;
 
   const hero = canvas.parentElement;
-  const host = hero.parentElement;
-  const copy = host.querySelector(".pb-hero-copy");
-  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-  const darkMode = matchMedia("(prefers-color-scheme: dark)");
-  const palette = [[253, 97, 2], [249, 115, 22], [245, 158, 11], [2, 134, 123], [37, 99, 235]];
+  const copy = hero.querySelector(".pb-hero-copy");
+  const toggle = hero.querySelector(".pb-hero-motion-toggle");
+  const cool = ["#38bdf8", "#60a5fa", "#93c5fd", "#e0f2fe"];
+  const warm = ["#ff7a29", "#fb923c", "#fdba74"];
+  const depths = [.45, .75, 1];
+  const margin = 24;
+  const focus = { x: 0, y: 0 };
   let width = 0;
   let height = 0;
-  let pixelRatio = 0;
+  let ratio = 0;
   let particles = [];
   let sanctuary;
-  let dark;
   let pointer;
   let wave;
   let visible = false;
+  let userPaused = false;
   let frame = 0;
   let time = 0;
   let lastFrame = 0;
-  let layoutReady = !reducedMotion.matches || !document.fonts;
-  const focus = { x: 0, y: 0 };
 
   function smoothstep(start, end, value) {
     const mix = Math.max(0, Math.min(1, (value - start) / (end - start)));
     return mix * mix * (3 - 2 * mix);
   }
 
-  function particleColor(position) {
-    const offset = Math.max(0, Math.min(1, position)) * (palette.length - 1);
-    const first = Math.min(Math.floor(offset), palette.length - 2);
-    const weight = offset - first;
-    const rgb = palette[first].map((channel, i) => Math.round(channel + (palette[first + 1][i] - channel) * weight));
-    return "rgb(" + rgb.join(",") + ")";
-  }
-
   function seedParticles() {
-    let seed = 1087;
+    let seed = 3169;
     const random = () => {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
       return seed / 4294967296;
     };
-    const spacing = Math.sqrt(width * height / 330);
-    const rowHeight = spacing * .92;
-    particles = [];
-    for (let y = rowHeight / 2, row = 0; y < height; y += rowHeight, row++) {
-      for (let x = (row % 2 ? .2 : .68) * spacing; x < width; x += spacing) {
-        const hx = x + (random() - .5) * spacing * .63;
-        const hy = y + (random() - .5) * rowHeight * .63;
-        const phase = random() * 2 * Math.PI;
-        particles.push({
-          hx, hy, x: hx, y: hy, vx: 0, vy: 0, phase,
-          color: particleColor(hx / width + .10 * Math.sin(phase) + .05 * (hy / height - .5)),
-        });
-      }
-    }
+    const columns = Math.ceil(Math.sqrt(410 * width / height));
+    const rows = Math.ceil(410 / columns);
+    const dx = width / columns;
+    const dy = height / rows;
+    return Array.from({ length: rows * columns }, (_, index) => {
+      const depth = depths[index % depths.length];
+      const speed = 22 + 24 * random();
+      const colors = random() < .68 ? cool : warm;
+      return {
+        x: (index % columns + .12 + .76 * random()) * dx + (Math.floor(index / columns) % 2 ? dx * .23 : 0),
+        y: (Math.floor(index / columns) + .12 + .76 * random()) * dy,
+        vx: speed * depth * .73,
+        vy: -speed * depth * .63,
+        depth,
+        speed,
+        brightness: random(),
+        color: colors[Math.floor(random() * colors.length)],
+      };
+    });
   }
 
-  function measureSanctuary(rect) {
-    const text = [host.querySelector("h1"), copy.querySelector("p"), ...copy.querySelectorAll(".pb-actions a")];
-    const bounds = text.map(node => {
-      if (node.matches("a")) return node.getBoundingClientRect();
-      const range = document.createRange();
+  function measureSanctuary(box) {
+    const range = document.createRange();
+    const text = [copy.querySelector("h1"), copy.querySelector(".pb-hero-lede")].map(node => {
       range.selectNodeContents(node);
       return range.getBoundingClientRect();
     });
-    const left = Math.min(...bounds.map(box => box.left));
-    const right = Math.max(...bounds.map(box => box.right));
-    const top = Math.min(...bounds.map(box => box.top));
-    const bottom = Math.max(...bounds.map(box => box.bottom));
-    const cx = (left + right) / 2;
-    const cy = (top + bottom) / 2;
-    const rx = (right - left) / 2 + 18;
-    const ry = (bottom - top) / 2 + 18;
+    const left = Math.min(...text.map(rect => rect.left));
+    const right = Math.max(...text.map(rect => rect.right));
+    const top = Math.min(...text.map(rect => rect.top));
+    const bottom = Math.max(...text.map(rect => rect.bottom));
+    const actions = Array.from(copy.querySelectorAll(".pb-actions a"), node => node.getBoundingClientRect());
     return {
-      x: cx - rect.left, y: cy - rect.top, rx, ry,
-      regions: bounds.map(box => ({
-        left: box.left - rect.left, right: box.right - rect.left,
-        top: box.top - rect.top, bottom: box.bottom - rect.top,
+      x: (left + right) / 2 - box.left,
+      y: (top + bottom) / 2 - box.top,
+      rx: (right - left) / 2 + 45,
+      ry: (bottom - top) / 2 + 31,
+      regions: [...text, ...actions, toggle.getBoundingClientRect()].map(rect => ({
+        left: rect.left - box.left, right: rect.right - box.left,
+        top: rect.top - box.top, bottom: rect.bottom - box.top,
       })),
     };
   }
 
-  function draw(step, still = false) {
+  function wrap(value, limit) {
+    if (value < -margin) return value + limit + 2 * margin;
+    if (value > limit + margin) return value - limit - 2 * margin;
+    return value;
+  }
+
+  function draw(step) {
     context.clearRect(0, 0, width, height);
-    const center = pointer && !still ? pointer : {
-      x: width / 2 + (still ? 0 : Math.cos(time * .55) * Math.min(160, width * .29)),
-      y: height * .48 + (still ? 0 : Math.sin(time * .8) * Math.min(70, height * .15)),
+    const target = pointer || {
+      x: width * .5 + Math.cos(time * .48) * width * .26,
+      y: height * .44 + Math.sin(time * .68) * height * .16,
     };
-    const follow = still ? 1 : 1 - Math.pow(.92, step);
-    focus.x += (center.x - focus.x) * follow;
-    focus.y += (center.y - focus.y) * follow;
-    const radius = Math.min(240, height * .46, width * .65) + 13 * Math.sin(time * .95);
-    const aspect = Math.max(1, Math.min(1.65, width / 820));
-    const friction = Math.pow(.86, step);
+    const follow = 1 - Math.exp(-5 * step);
+    focus.x += (target.x - focus.x) * follow;
+    focus.y += (target.y - focus.y) * follow;
+
+    const response = 1 - Math.exp(-4.7 * step);
     const waveAge = wave ? time - wave.start : Infinity;
     if (waveAge >= .95) wave = null;
 
     for (const particle of particles) {
-      const dx = (particle.hx - focus.x) / aspect;
-      const dy = particle.hy - focus.y;
+      // Each flow component varies across the perpendicular axis, so the drift does not compress the field.
+      const xWave = Math.cos(particle.y * .0042 - time * .45);
+      const yWave = Math.sin(particle.x * .0032 + time * .55);
+      const angle = (xWave + yWave) * 1.15;
+      const drift = particle.speed * particle.depth;
+      let vx = drift * (.72 + .24 * xWave);
+      let vy = -drift * (.58 + .30 * yWave);
+
+      const dx = particle.x - focus.x;
+      const dy = particle.y - focus.y;
       const distance = Math.max(1, Math.hypot(dx, dy));
       const nx = dx / distance;
       const ny = dy / distance;
-      const halo = smoothstep(62, 112, distance) * (1 - smoothstep(276, 375, distance));
-      const radial = (radius - distance) * .29;
-      const tangential = 22 + 5 * Math.sin(time * 1.1 + particle.phase);
-      const flowX = (nx * radial - ny * tangential) * aspect;
-      const flowY = ny * radial + nx * tangential;
-      let goalX = particle.hx + flowX * halo + 3 * Math.sin(time * .65 + particle.phase);
-      let goalY = particle.hy + flowY * halo + 3 * Math.cos(time * .58 + particle.phase);
-      if (wave && !still) {
-        const wx = particle.hx - wave.x;
-        const wy = particle.hy - wave.y;
-        const waveDistance = Math.max(1, Math.hypot(wx, wy));
-        const ripple = (1 - smoothstep(0, 85, Math.abs(waveDistance - waveAge * 355))) * (1 - waveAge / .95);
-        goalX += wx / waveDistance * 31 * ripple;
-        goalY += wy / waveDistance * 31 * ripple;
-      }
-      if (still) {
-        particle.x = goalX;
-        particle.y = goalY;
-        particle.vx = 0;
-        particle.vy = 0;
-      } else {
-        particle.vx = (particle.vx + (goalX - particle.x) * .026 * step) * friction;
-        particle.vy = (particle.vy + (goalY - particle.y) * .026 * step) * friction;
-        particle.x += particle.vx * step;
-        particle.y += particle.vy * step;
+      const band = smoothstep(66, 108, distance) * (1 - smoothstep(224, 295, distance));
+      const orbit = (pointer ? 98 : 38) * (1 + .13 * Math.sin(angle));
+      const radial = (145 - distance) * (pointer ? .85 : .31);
+      vx += (nx * radial - ny * orbit) * band * particle.depth;
+      vy += (ny * radial + nx * orbit) * band * particle.depth;
+
+      if (wave) {
+        const rx = particle.x - wave.x;
+        const ry = particle.y - wave.y;
+        const radius = Math.max(1, Math.hypot(rx, ry));
+        const pulse = (1 - smoothstep(0, 75, Math.abs(radius - waveAge * 365))) * (1 - waveAge / .95);
+        vx += rx / radius * 138 * pulse * particle.depth;
+        vy += ry / radius * 138 * pulse * particle.depth;
       }
 
-      const d = Math.hypot((particle.x - sanctuary.x) / sanctuary.rx, (particle.y - sanctuary.y) / sanctuary.ry);
-      const envelope = .38 + .62 * smoothstep(.63, 1.21, d);
-      let textGap = Infinity;
-      for (const box of sanctuary.regions) {
-        const gapX = Math.max(box.left - particle.x, particle.x - box.right, 0);
-        const gapY = Math.max(box.top - particle.y, particle.y - box.bottom, 0);
-        textGap = Math.min(textGap, Math.hypot(gapX, gapY));
+      particle.vx += (vx - particle.vx) * response;
+      particle.vy += (vy - particle.vy) * response;
+      particle.x = wrap(particle.x + particle.vx * step, width);
+      particle.y = wrap(particle.y + particle.vy * step, height);
+
+      const ellipse = Math.hypot((particle.x - sanctuary.x) / sanctuary.rx, (particle.y - sanctuary.y) / sanctuary.ry);
+      const envelope = .10 + .90 * smoothstep(.55, 1.12, ellipse);
+      let nearby = Infinity;
+      for (const region of sanctuary.regions) {
+        const gx = Math.max(region.left - particle.x, particle.x - region.right, 0);
+        const gy = Math.max(region.top - particle.y, particle.y - region.bottom, 0);
+        nearby = Math.min(nearby, Math.max(gx, gy));
       }
-      const mask = .045 + .955 * smoothstep(3, 29, textGap);
-      const opacity = (.16 + .63 * halo) * envelope * mask * (dark ? 1.16 : 1);
-      if (opacity < .007) continue;
-      const speed = Math.hypot(particle.vx, particle.vy);
-      context.globalAlpha = opacity;
+      const mask = Math.min(envelope, .10 + .90 * smoothstep(4, 30, nearby));
+      context.globalAlpha = Math.min(.86, .28 + .20 * particle.depth + .19 * particle.brightness + .19 * band) * mask;
+      context.lineWidth = 1.8 + .4 * particle.depth + .5 * band;
+      context.strokeStyle = particle.color;
+      const speed = Math.max(.01, Math.hypot(particle.vx, particle.vy));
+      const length = 5 + 8 * Math.min(1, speed / 105);
+      const lx = particle.vx / speed * length / 2;
+      const ly = particle.vy / speed * length / 2;
       context.beginPath();
-      if (halo > .045 || speed > .2) {
-        const length = Math.min(9, 3.5 + (speed * 3.4 + halo * 2.2));
-        const angle = speed > .19 ? Math.atan2(particle.vy, particle.vx) : Math.atan2(flowY, flowX);
-        const offsetX = Math.cos(angle) * length / 2;
-        const offsetY = Math.sin(angle) * length / 2;
-        context.strokeStyle = particle.color;
-        context.lineWidth = 2 + .5 * halo;
-        context.moveTo(particle.x - offsetX, particle.y - offsetY);
-        context.lineTo(particle.x + offsetX, particle.y + offsetY);
-        context.stroke();
-      } else {
-        context.fillStyle = particle.color;
-        context.arc(particle.x, particle.y, .75, 0, 2 * Math.PI);
-        context.fill();
-      }
+      context.moveTo(particle.x - lx, particle.y - ly);
+      context.lineTo(particle.x + lx, particle.y + ly);
+      context.stroke();
     }
     context.globalAlpha = 1;
   }
 
   function canAnimate() {
-    return visible && !document.hidden && !reducedMotion.matches && width > 0;
+    return visible && !document.hidden && !userPaused && width > 0;
   }
 
   function tick(timestamp) {
     frame = 0;
     if (!canAnimate()) return;
-    const step = lastFrame ? Math.min(2, (timestamp - lastFrame) / (1000 / 60)) : 1;
+    const step = lastFrame ? Math.min(.03333, (timestamp - lastFrame) / 1000) : 1 / 60;
     lastFrame = timestamp;
-    time += step / 60;
+    time += step;
     draw(step);
     frame = requestAnimationFrame(tick);
   }
@@ -521,80 +513,71 @@ function enhanceHero(canvas) {
   }
 
   function resize() {
-    if (!layoutReady) return;
-    const rect = hero.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const ratio = Math.min(devicePixelRatio || 1, 2);
-    const nextSanctuary = measureSanctuary(rect);
-    const sizeChanged = rect.width !== width || rect.height !== height || ratio !== pixelRatio;
-    const textMoved = !sanctuary || nextSanctuary.regions.some((box, i) =>
-      Object.keys(box).some(edge => Math.abs(box[edge] - sanctuary.regions[i][edge]) > .25));
-    if (!sizeChanged && !textMoved) return;
-    sanctuary = nextSanctuary;
-    if (sizeChanged) {
-      width = rect.width;
-      height = rect.height;
-      pixelRatio = ratio;
+    const box = hero.getBoundingClientRect();
+    if (!box.width || !box.height) return;
+    const scale = Math.min(devicePixelRatio || 1, 2);
+    sanctuary = measureSanctuary(box);
+    if (box.width !== width || box.height !== height || scale !== ratio) {
+      const previousWidth = width;
+      const previousHeight = height;
+      width = box.width;
+      height = box.height;
+      ratio = scale;
       canvas.width = Math.ceil(width * ratio);
       canvas.height = Math.ceil(height * ratio);
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
       context.lineCap = "round";
-      focus.x = width / 2;
-      focus.y = height * .48;
-      seedParticles();
+      if (particles.length) {
+        for (const particle of particles) {
+          particle.x *= width / previousWidth;
+          particle.y *= height / previousHeight;
+        }
+        focus.x *= width / previousWidth;
+        focus.y *= height / previousHeight;
+      } else {
+        particles = seedParticles();
+        focus.x = width / 2;
+        focus.y = height * .44;
+      }
+      draw(0);
     }
-    draw(0, true);
     syncAnimation();
   }
 
-  function updateTheme() {
-    const theme = document.body.dataset.theme;
-    dark = theme === "dark" || (theme !== "light" && darkMode.matches);
-    if (width && reducedMotion.matches) draw(0, true);
-  }
-
-  function pointerInside(event) {
+  function pointerPosition(event) {
     const rect = hero.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
-    return x >= 0 && x <= width && y >= 0 && y <= height ? { x, y } : undefined;
+    return { x: event.clientX - rect.left, y: event.clientY - rect.top };
   }
 
-  host.addEventListener("pointermove", event => { pointer = pointerInside(event); }, { passive: true });
-  host.addEventListener("pointerleave", () => { pointer = undefined; });
-  host.addEventListener("pointerdown", event => {
-    const origin = pointerInside(event);
-    if (origin) wave = { ...origin, start: time };
+  hero.addEventListener("pointermove", event => { pointer = pointerPosition(event); }, { passive: true });
+  hero.addEventListener("pointerleave", () => { pointer = undefined; });
+  hero.addEventListener("pointerdown", event => {
+    if (userPaused || toggle.contains(event.target)) return;
+    pointer = pointerPosition(event);
+    wave = { ...pointer, start: time };
   }, { passive: true });
+  hero.addEventListener("pointercancel", () => { pointer = undefined; });
 
-  updateTheme();
-  const position = hero.getBoundingClientRect();
-  visible = position.bottom > 0 && position.top < innerHeight;
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      if (!visible) pointer = undefined;
-      syncAnimation();
-    }).observe(hero);
-  }
-  if ("ResizeObserver" in window) {
-    const observer = new ResizeObserver(resize);
-    observer.observe(hero);
-    observer.observe(copy);
-  } else {
-    window.addEventListener("resize", resize, { passive: true });
-  }
-  document.fonts?.ready.then(() => {
-    layoutReady = true;
-    resize();
-  });
-  document.addEventListener("visibilitychange", syncAnimation);
-  reducedMotion.addEventListener("change", () => {
+  toggle.addEventListener("click", () => {
+    userPaused = !userPaused;
+    toggle.setAttribute("aria-pressed", String(userPaused));
+    toggle.title = userPaused ? "Resume background animation" : "Pause background animation";
     syncAnimation();
-    if (width && reducedMotion.matches) draw(0, true);
   });
-  darkMode.addEventListener("change", updateTheme);
-  new MutationObserver(updateTheme).observe(document.body, { attributeFilter: ["data-theme"] });
+  toggle.hidden = false;
+
+  const initial = hero.getBoundingClientRect();
+  visible = initial.bottom > 0 && initial.top < innerHeight;
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (!visible) pointer = undefined;
+    syncAnimation();
+  }).observe(hero);
+  const observer = new ResizeObserver(resize);
+  observer.observe(hero);
+  observer.observe(copy);
+  document.fonts?.ready.then(resize);
+  document.addEventListener("visibilitychange", syncAnimation);
   resize();
 }
 

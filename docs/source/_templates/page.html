@@ -16,7 +16,7 @@
       <svg aria-hidden="true"><use href="#svg-menu"></use></svg>
     </label>
     <a class="pb-navbar-brand" href="{{ pathto(master_doc) }}" aria-label="PowerBiMIP home"{% if pagename == master_doc %} aria-current="page"{% endif %}>
-      {{ wordmark() }}
+      {{ wordmark(on_dark=true) }}
     </a>
     <nav class="pb-navbar-links" aria-label="Primary">
       <a href="{{ pathto('installation') }}">Installation</a>
@@ -65,7 +65,10 @@
 {% if pagename == master_doc or pagename == 'search' %}
 <div class="pb-home-footer">
   <div class="pb-home-wrap">
-    <p>© 2026 Yemin Wu · School of Electrical Engineering, Southeast University</p>
+    <div class="pb-home-footer-credit">
+      <a href="{{ pathto(master_doc) }}" aria-label="PowerBiMIP home">{{ wordmark(on_dark=true) }}</a>
+      <p>© 2026 Yemin Wu · School of Electrical Engineering, Southeast University</p>
+    </div>
     <nav aria-label="Footer">
       <a href="{{ pathto('installation') }}">Installation</a>
       <a href="{{ pathto('getting_started') }}">Getting started</a>
